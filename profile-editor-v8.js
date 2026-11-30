@@ -49,12 +49,12 @@
     original(body,again,refreshCard);
     const emojiGrid=body.querySelector('.pf-emg');
     if(emojiGrid){
-      if(PR.av==='emoji' && PR.emoji && ![...emojiGrid.querySelectorAll('button')].some(b=>b.textContent===PR.emoji)){
-        const custom=el('button','pf-eb act',PR.emoji);custom.type='button';custom.onclick=()=>{PR.av='emoji';prSave();again()};emojiGrid.append(custom);
-      }
+      const saved=Array.isArray(PR.customEmojis)?PR.customEmojis.filter(x=>typeof x==='string'&&x.trim()&&x.length<=64).slice(0,50):[];
+      if(PR.av==='emoji'&&typeof PR.emoji==='string'&&PR.emoji.trim()&&!saved.includes(PR.emoji))saved.push(PR.emoji);
+      for(const value of saved){if([...emojiGrid.querySelectorAll('button')].some(b=>b.textContent===value))continue;const custom=el('button','pf-eb'+(PR.av==='emoji'&&PR.emoji===value?' act':''),value);custom.type='button';custom.onclick=()=>{PR.emoji=value;PR.av='emoji';prSave();again()};emojiGrid.append(custom)}
       const line=el('div','custom-emoji-line'),label=el('label','','Свой символ или эмодзи'),input=el('input','ti'),add=el('button','kbtn','Добавить из строки');
       input.type='text';input.maxLength=64;input.placeholder='Введи символ или эмодзи';input.setAttribute('aria-label','Свой символ или эмодзи');add.type='button';
-      const apply=()=>{const value=input.value.trim();if(!value){toast('Введи символ или эмодзи');return}PR.emoji=value;PR.av='emoji';prSave();again()};
+      const apply=()=>{const value=input.value.trim();if(!value){toast('Введи символ или эмодзи');return}if(!saved.includes(value)){if(saved.length>=50){toast('Можно добавить до 50 своих символов');return}saved.push(value)}PR.customEmojis=saved;PR.emoji=value;PR.av='emoji';prSave();again()};
       add.onclick=apply;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();apply()}};label.append(input);line.append(label,add);emojiGrid.after(line);
     }
     const heading=text=>[...body.children].find(n=>n.classList.contains('sec')&&n.textContent.trim()===text);
