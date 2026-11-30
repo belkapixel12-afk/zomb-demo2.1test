@@ -37,6 +37,7 @@
   const nickHero=S33.hero;S33.hero=function(d){let h=nickHero(d),name=h.querySelector('.pf-name'),data=nickData(d,d.name||'');if(name&&data.length){name.replaceChildren();nickParts(d.name||'').forEach((ch,i)=>{let span=el('span','pf-nick-letter',ch),v=data.find(x=>x.i===i);if(v&&/^#[a-f\d]{6}$/i.test(v.c||''))span.style.color=v.c;if(v&&nickFonts[v.f])span.style.fontFamily=v.f==='custom'?fontFamily(d):nickFonts[v.f];name.append(span)})}return h};
   style.textContent+=`.nick-letter-picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.nick-letter-picks button{min-width:42px;min-height:42px}.nick-letter-picks button[aria-pressed="true"]{outline:2px solid #70e5d2}.nick-letter-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nick-letter-controls label{display:flex;align-items:center;gap:7px}.nick-letter-controls select,.nick-letter-controls button{min-height:42px}.nick-letter-controls input{width:44px;height:42px}.pf-nick-letter{white-space:pre}`;
 
+  style.textContent+=`.custom-emoji-line{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:10px 0}.custom-emoji-line label{display:grid;gap:5px;flex:1;min-width:180px}.custom-emoji-line input{width:100%;min-height:42px}.custom-emoji-line button{min-height:42px}`;
   const original=prEdit;
   prEdit=function(body,again,refreshHero){
     const refreshCard = () => {
@@ -46,6 +47,16 @@
       else refreshHero();
     };
     original(body,again,refreshCard);
+    const emojiGrid=body.querySelector('.pf-emg');
+    if(emojiGrid){
+      if(PR.av==='emoji' && PR.emoji && ![...emojiGrid.querySelectorAll('button')].some(b=>b.textContent===PR.emoji)){
+        const custom=el('button','pf-eb act',PR.emoji);custom.type='button';custom.onclick=()=>{PR.av='emoji';prSave();again()};emojiGrid.append(custom);
+      }
+      const line=el('div','custom-emoji-line'),label=el('label','','Свой символ или эмодзи'),input=el('input','ti'),add=el('button','kbtn','Добавить из строки');
+      input.type='text';input.maxLength=64;input.placeholder='Введи символ или эмодзи';input.setAttribute('aria-label','Свой символ или эмодзи');add.type='button';
+      const apply=()=>{const value=input.value.trim();if(!value){toast('Введи символ или эмодзи');return}PR.emoji=value;PR.av='emoji';prSave();again()};
+      add.onclick=apply;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();apply()}};label.append(input);line.append(label,add);emojiGrid.after(line);
+    }
     const heading=text=>[...body.children].find(n=>n.classList.contains('sec')&&n.textContent.trim()===text);
     const frameHeading=heading('Рамка аватара');
     if(frameHeading){const grid=frameHeading.nextElementSibling,row=el('label','srow'),label=el('span','','Толщина рамки'),range=el('input');range.type='range';range.min='0';range.max='16';range.step='1';range.value=Number.isInteger(PR.frameWidth)?PR.frameWidth:7;range.setAttribute('aria-label','Толщина рамки');range.oninput=()=>{PR.frameWidth=+range.value;prSave();refreshCard()};row.append(label,range);grid.after(row);const line=el('label','srow'),check=el('input');check.type='checkbox';check.checked=PR.frameAnimate!==false;check.onchange=()=>{PR.frameAnimate=check.checked;prSave();refreshCard()};line.append(check,el('span','','Анимация рамки'));row.after(line)}
